@@ -1,0 +1,36 @@
+{
+  "name": "zhimo-pdf-toolbox",
+  "version": "0.8.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "紙墨 PDF — 純瀏覽器端執行的靜態 PDF 工具箱，檔案不上傳、無廣告、無追蹤、可離線使用。",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run sync:assets && tsc --noEmit && vite build",
+    "preview": "node scripts/serve-dist.mjs",
+    "sync:assets": "node scripts/sync-assets.mjs",
+    "build:offline": "npm run build && node scripts/build-offline-zip.mjs",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "test": "npm run test:unit && npm run test:e2e",
+    "verify:licenses": "node scripts/check-licenses.mjs",
+    "generate:fixtures": "node --experimental-strip-types tests/fixtures/generate-fixtures.ts"
+  },
+  "dependencies": {
+    "@cantoo/fontkit": "2.0.12",
+    "@cantoo/pdf-lib": "2.11.1",
+    "@neslinesli93/qpdf-wasm": "0.3.1",
+    "fflate": "0.8.4",
+    "html-entities": "2.6.3",
+    "pdfjs-dist": "6.5.438",
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "5.1.2"
+  }
+}
