@@ -6,6 +6,7 @@
 - 線上版：[https://pdf.vellumchor.com/](https://pdf.vellumchor.com/)
 - 作者部落格：[Ykkm's Blog](https://vellumchor.com/)
 - 開源授權：[GNU AGPL-3.0](./LICENSE)
+- 問題回報:[https://forms.gle/fRwkfbNJZSRqZSx28]
 
 ---
 
