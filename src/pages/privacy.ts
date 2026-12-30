@@ -9,7 +9,7 @@ export function renderPrivacyPage(): { element: HTMLElement; cleanup: () => void
   page.className = 'page-privacy';
 
   const backLink = document.createElement('a');
-  backLink.href = '#/';
+  backLink.href = '/';
   backLink.className = 'back-link';
   backLink.append(createIcon('back', 'icon icon--sm'));
   const backText = document.createElement('span');

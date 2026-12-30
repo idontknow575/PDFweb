@@ -22,7 +22,7 @@ let nextId = 1;
 const pending = new Map<number, PendingTask>();
 
 function getQpdfWasmUrl(): string {
-  return new URL('./vendor/qpdf/qpdf.wasm', window.location.href).href;
+  return new URL('/vendor/qpdf/qpdf.wasm', window.location.origin).href;
 }
 
 function getQpdfWorker(): Worker {

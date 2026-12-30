@@ -1,0 +1,23 @@
+{
+  "name": "Edit PDF — 本機離線 PDF 工具箱",
+  "short_name": "Edit PDF",
+  "description": "完全在瀏覽器本機執行的免費 PDF 工具箱，檔案不上傳、無廣告追蹤、支援離線使用。",
+  "lang": "zh-Hant-TW",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#195d63",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

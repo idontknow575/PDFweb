@@ -46,7 +46,7 @@ export function renderMergePage(): { element: HTMLElement; cleanup: () => void }
   header.className = 'tool-header';
 
   const backLink = document.createElement('a');
-  backLink.href = '#/';
+  backLink.href = '/';
   backLink.className = 'back-link';
   backLink.append(createIcon('back', 'icon icon--sm'));
   const backText = document.createElement('span');

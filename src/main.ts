@@ -1,6 +1,14 @@
 import './styles/main.css';
 import { createIcon } from './components/icons';
 import { createOfflineEasterEggButton } from './components/offline-button-easter-egg';
+import { createToolSeoSection } from './components/tool-seo-section';
+import {
+  parseRouteFromLocation,
+  routeIdToCanonicalUrl,
+  routeIdToPath,
+  type RouteId,
+} from './config/site';
+import { SEO_COPY } from './content/seo-copy';
 import { UI_COPY } from './content/ui-copy';
 import {
   initOfflineSupport,
@@ -10,96 +18,33 @@ import {
 import { formatFileSize } from './lib/pdf-validation';
 import { renderHomePage } from './pages/home';
 
-type RouteId =
-  | 'home'
-  | 'merge'
-  | 'split'
-  | 'organize'
-  | 'rotate'
-  | 'crop'
-  | 'page-numbers'
-  | 'watermark'
-  | 'images-to-pdf'
-  | 'pdf-to-jpg'
-  | 'sign'
-  | 'fill-form'
-  | 'scan'
-  | 'protect'
-  | 'unlock'
-  | 'repair'
-  | 'compress'
-  | 'to-markdown'
-  | 'compare'
-  | 'edit'
-  | 'redact'
-  | 'ocr'
-  | 'id-copy'
-  | 'packet'
-  | 'nup'
-  | 'privacy';
-
 interface PageView {
   element: HTMLElement;
   cleanup?: () => void;
 }
 
-const ROUTE_TITLES: Record<RouteId, string> = {
-  home: UI_COPY.brand.homePageTitle,
-  merge: UI_COPY.brand.routeTitle(UI_COPY.tools.merge.title),
-  split: UI_COPY.brand.routeTitle(UI_COPY.tools.split.title),
-  organize: UI_COPY.brand.routeTitle(UI_COPY.tools.organize.title),
-  rotate: UI_COPY.brand.routeTitle(UI_COPY.tools.rotate.title),
-  crop: UI_COPY.brand.routeTitle(UI_COPY.tools.crop.title),
-  'page-numbers': UI_COPY.brand.routeTitle(UI_COPY.tools.pageNumbers.title),
-  watermark: UI_COPY.brand.routeTitle(UI_COPY.tools.watermark.title),
-  'images-to-pdf': UI_COPY.brand.routeTitle(UI_COPY.tools.imagesToPdf.title),
-  'pdf-to-jpg': UI_COPY.brand.routeTitle(UI_COPY.tools.pdfToJpg.title),
-  sign: UI_COPY.brand.routeTitle(UI_COPY.tools.sign.title),
-  'fill-form': UI_COPY.brand.routeTitle(UI_COPY.tools.fillForm.title),
-  scan: UI_COPY.brand.routeTitle(UI_COPY.tools.scan.title),
-  protect: UI_COPY.brand.routeTitle(UI_COPY.tools.protect.title),
-  unlock: UI_COPY.brand.routeTitle(UI_COPY.tools.unlock.title),
-  repair: UI_COPY.brand.routeTitle(UI_COPY.tools.repair.title),
-  compress: UI_COPY.brand.routeTitle(UI_COPY.tools.compress.title),
-  'to-markdown': UI_COPY.brand.routeTitle(UI_COPY.tools.toMarkdown.title),
-  compare: UI_COPY.brand.routeTitle(UI_COPY.tools.compare.title),
-  edit: UI_COPY.brand.routeTitle(UI_COPY.tools.edit.title),
-  redact: UI_COPY.brand.routeTitle(UI_COPY.tools.redact.title),
-  ocr: UI_COPY.brand.routeTitle(UI_COPY.tools.ocr.title),
-  'id-copy': UI_COPY.brand.routeTitle(UI_COPY.tools.idCopy.title),
-  packet: UI_COPY.brand.routeTitle(UI_COPY.tools.packet.title),
-  nup: UI_COPY.brand.routeTitle(UI_COPY.tools.nup.title),
-  privacy: UI_COPY.brand.routeTitle(UI_COPY.privacy.title),
-};
+/**
+ * 切換路由時同步更新 <title>、<meta name="description"> 與 <link rel="canonical">
+ */
+function syncDocumentSeo(route: RouteId): void {
+  const seo = SEO_COPY[route];
+  document.title = seo.title;
 
-function getCurrentRoute(): RouteId {
-  const hash = window.location.hash || '#/';
-  if (hash.startsWith('#/merge')) return 'merge';
-  if (hash.startsWith('#/split')) return 'split';
-  if (hash.startsWith('#/organize')) return 'organize';
-  if (hash.startsWith('#/rotate')) return 'rotate';
-  if (hash.startsWith('#/crop')) return 'crop';
-  if (hash.startsWith('#/page-numbers')) return 'page-numbers';
-  if (hash.startsWith('#/watermark')) return 'watermark';
-  if (hash.startsWith('#/images-to-pdf')) return 'images-to-pdf';
-  if (hash.startsWith('#/pdf-to-jpg')) return 'pdf-to-jpg';
-  if (hash.startsWith('#/sign')) return 'sign';
-  if (hash.startsWith('#/fill-form')) return 'fill-form';
-  if (hash.startsWith('#/scan')) return 'scan';
-  if (hash.startsWith('#/protect')) return 'protect';
-  if (hash.startsWith('#/unlock')) return 'unlock';
-  if (hash.startsWith('#/repair')) return 'repair';
-  if (hash.startsWith('#/compress')) return 'compress';
-  if (hash.startsWith('#/to-markdown')) return 'to-markdown';
-  if (hash.startsWith('#/compare')) return 'compare';
-  if (hash.startsWith('#/edit')) return 'edit';
-  if (hash.startsWith('#/redact')) return 'redact';
-  if (hash.startsWith('#/ocr')) return 'ocr';
-  if (hash.startsWith('#/id-copy')) return 'id-copy';
-  if (hash.startsWith('#/packet')) return 'packet';
-  if (hash.startsWith('#/nup')) return 'nup';
-  if (hash.startsWith('#/privacy')) return 'privacy';
-  return 'home';
+  let descMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+  if (!descMeta) {
+    descMeta = document.createElement('meta');
+    descMeta.name = 'description';
+    document.head.append(descMeta);
+  }
+  descMeta.content = seo.description;
+
+  let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonicalLink) {
+    canonicalLink = document.createElement('link');
+    canonicalLink.rel = 'canonical';
+    document.head.append(canonicalLink);
+  }
+  canonicalLink.href = routeIdToCanonicalUrl(route);
 }
 
 /**
@@ -226,7 +171,7 @@ function bootstrap(): void {
   headerInner.className = 'topbar__inner';
 
   const brand = document.createElement('a');
-  brand.href = '#/';
+  brand.href = '/';
   brand.className = 'brand';
   brand.append(createIcon('logo', 'brand__logo'));
 
@@ -245,12 +190,12 @@ function bootstrap(): void {
   nav.setAttribute('aria-label', UI_COPY.header.navAriaLabel);
 
   const homeLink = document.createElement('a');
-  homeLink.href = '#/';
+  homeLink.href = '/';
   homeLink.className = 'nav-link';
   homeLink.textContent = UI_COPY.header.navAllTools;
 
   const privacyLink = document.createElement('a');
-  privacyLink.href = '#/privacy';
+  privacyLink.href = '/privacy/';
   privacyLink.className = 'nav-link';
   privacyLink.textContent = UI_COPY.header.navPrivacy;
 
@@ -437,7 +382,7 @@ function bootstrap(): void {
   footerLinks.className = 'footer__links';
 
   const footerPrivacy = document.createElement('a');
-  footerPrivacy.href = '#/privacy';
+  footerPrivacy.href = '/privacy/';
   footerPrivacy.textContent = UI_COPY.brand.footerPrivacyLink;
 
   footerLinks.append(footerPrivacy);
@@ -450,16 +395,67 @@ function bootstrap(): void {
   let activeCleanup: (() => void) | undefined;
   let routeVersion = 0;
 
+  function navigateTo(route: RouteId): void {
+    const nextPath = routeIdToPath(route);
+    if (window.location.pathname !== nextPath || window.location.hash) {
+      window.history.pushState(null, '', nextPath);
+    }
+    void renderRoute();
+  }
+
+  // 攔截站內真實 <a href="/.../"> 點擊，採 History API 無刷新切換（同時保留右鍵／Ctrl 開新分頁）
+  document.addEventListener('click', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    const target = event.target instanceof Element ? event.target.closest('a') : null;
+    if (!target || target.target === '_blank' || target.hasAttribute('download')) {
+      return;
+    }
+    const hrefAttr = target.getAttribute('href');
+    if (!hrefAttr || hrefAttr.startsWith('mailto:') || hrefAttr.startsWith('tel:')) {
+      return;
+    }
+
+    let url: URL;
+    try {
+      url = new URL(target.href, window.location.origin);
+    } catch {
+      return;
+    }
+    if (url.origin !== window.location.origin) {
+      return;
+    }
+
+    const parsed = parseRouteFromLocation(url.pathname, url.hash);
+    if (url.pathname === '/' || url.hash.startsWith('#/') || parsed.route !== 'home') {
+      event.preventDefault();
+      navigateTo(parsed.route);
+    }
+  });
+
   async function renderRoute(): Promise<void> {
     const token = ++routeVersion;
     activeCleanup?.();
     activeCleanup = undefined;
 
-    const route = getCurrentRoute();
+    const parsed = parseRouteFromLocation(window.location.pathname, window.location.hash);
+    if (parsed.needsRedirect) {
+      window.history.replaceState(null, '', parsed.canonicalPath);
+    }
+
+    const route = parsed.route;
     homeLink.classList.toggle('nav-link--active', route === 'home');
     privacyLink.classList.toggle('nav-link--active', route === 'privacy');
 
-    document.title = ROUTE_TITLES[route];
+    syncDocumentSeo(route);
 
     if (route !== 'home') {
       const loading = document.createElement('p');
@@ -474,6 +470,9 @@ function bootstrap(): void {
         view.cleanup?.();
         return;
       }
+      if (route !== 'home' && route !== 'privacy') {
+        view.element.append(createToolSeoSection(route));
+      }
       main.replaceChildren(view.element);
       activeCleanup = view.cleanup;
       window.scrollTo({ top: 0 });
@@ -486,6 +485,9 @@ function bootstrap(): void {
     }
   }
 
+  window.addEventListener('popstate', () => {
+    void renderRoute();
+  });
   window.addEventListener('hashchange', () => {
     void renderRoute();
   });

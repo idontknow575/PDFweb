@@ -4,7 +4,7 @@ import { classifyPdfError, hasPdfHeader } from './pdf-validation';
 import { PdfAppError } from '../types/pdf';
 
 function getPdfjsBaseUrl(): string {
-  return new URL('./vendor/pdfjs/', window.location.href).href;
+  return new URL('/vendor/pdfjs/', window.location.origin).href;
 }
 
 let workerConfigured = false;

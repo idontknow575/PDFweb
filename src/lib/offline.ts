@@ -93,7 +93,7 @@ async function getActiveWorker(): Promise<ServiceWorker | null> {
   if (!state.supported) return null;
   if (!registrationPromise) {
     registrationPromise = navigator.serviceWorker
-      .register('./sw.js', { scope: './' })
+      .register('/sw.js', { scope: '/' })
       .catch(() => null);
   }
   const reg = await registrationPromise;

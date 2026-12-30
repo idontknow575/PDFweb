@@ -7,7 +7,7 @@
   "description": "紙墨 PDF — 純瀏覽器端執行的靜態 PDF 工具箱，檔案不上傳、無廣告、無追蹤、可離線使用。",
   "scripts": {
     "dev": "vite",
-    "build": "npm run sync:assets && tsc --noEmit && vite build",
+    "build": "npm run sync:assets && tsc --noEmit && vite build && node --experimental-strip-types scripts/prerender-seo.mjs",
     "preview": "node scripts/serve-dist.mjs",
     "sync:assets": "node scripts/sync-assets.mjs",
     "build:offline": "npm run build && node scripts/build-offline-zip.mjs",

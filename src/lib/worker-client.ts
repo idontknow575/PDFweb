@@ -67,7 +67,7 @@ let nextRequestId = 1;
 const pending = new Map<number, PendingTask>();
 
 function getNotoFontUrl(): string {
-  return new URL('./fonts/NotoSansTC-Regular.otf', window.location.href).href;
+  return new URL('/fonts/NotoSansTC-Regular.otf', window.location.origin).href;
 }
 
 function getWorker(): Worker {

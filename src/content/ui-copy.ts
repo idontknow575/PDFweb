@@ -13,7 +13,7 @@ export const SITE_LINKS = {
   /** 作者部落格網址 */
   authorBlog: 'https://vellumchor.com/',
   /** GitHub 原始碼儲存庫網址（佔位網址：待專案正式開源後替換為實際連結） */
-  githubRepo: 'https://github.com/YOUR_USERNAME/edit-pdf',
+  githubRepo: 'https://github.com/idontknow575/PDFweb.git',
 } as const;
 
 export const UI_COPY = {

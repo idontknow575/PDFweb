@@ -2609,3 +2609,105 @@ input {
 .swatch--teal {
   background: #195d63;
 }
+
+/* ===========================
+   工具頁底部極簡 SEO 區塊（常見問題 + 相關工具）
+   =========================== */
+.tool-seo {
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.tool-seo__block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tool-seo__heading {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  letter-spacing: 0.01em;
+}
+
+.tool-seo__faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tool-seo__faq {
+  margin-top: 0;
+}
+
+.tool-seo__answer {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.72;
+  color: var(--ink-secondary);
+}
+
+.tool-seo__related {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tool-seo__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--ink-primary);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.tool-seo__link:hover,
+.tool-seo__link:focus-visible {
+  border-color: var(--accent);
+  background: var(--bg-accent-soft);
+  color: var(--accent);
+  outline: none;
+}
+
+.tool-seo__link-arrow {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .tool-seo__related {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 靜態預渲染初始語意內容（JS 載入前供爬蟲與無腳本環境閱讀） */
+.seo-static {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px;
+  color: var(--ink-primary);
+}
+
+.seo-static__nav {
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.seo-static__list {
+  padding-left: 20px;
+  line-height: 1.8;
+}

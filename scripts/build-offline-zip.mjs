@@ -130,6 +130,8 @@ mimetypes.add_type("application/javascript; charset=utf-8", ".mjs")
 mimetypes.add_type("application/wasm", ".wasm")
 mimetypes.add_type("font/otf", ".otf")
 mimetypes.add_type("application/octet-stream", ".bcmap")
+mimetypes.add_type("application/xml; charset=utf-8", ".xml")
+mimetypes.add_type("application/manifest+json; charset=utf-8", ".webmanifest")
 
 def load_headers():
     headers = {}

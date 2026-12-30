@@ -153,7 +153,7 @@ export function renderHomePage(): { element: HTMLElement; cleanup?: () => void }
   heroActions.className = 'hero__actions';
 
   const privacyLink = document.createElement('a');
-  privacyLink.href = '#/privacy';
+  privacyLink.href = '/privacy/';
   privacyLink.className = 'btn btn--secondary btn--lg';
   privacyLink.textContent = UI_COPY.home.privacyCta;
 

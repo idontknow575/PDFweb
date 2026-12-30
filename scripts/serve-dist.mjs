@@ -29,6 +29,8 @@ const MIME_TYPES = {
   '.bcmap': 'application/octet-stream',
   '.icc': 'application/vnd.iccprofile',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
 function parseHeadersFile(headersPath) {
@@ -101,9 +103,28 @@ const server = http.createServer((req, res) => {
 
   // 防止路徑穿越與存取 _headers
   const safePath = path.normalize(relPath).replace(/^(\.\.(\/|\\|$))+/, '');
-  const filePath = path.join(rootDir, safePath);
   const resolvedRoot = path.resolve(rootDir);
-  const resolvedFile = path.resolve(filePath);
+  let resolvedFile = path.resolve(path.join(rootDir, safePath));
+
+  // 支援靜態預渲染的多層目錄路徑（例如 /id-copy/ → dist/id-copy/index.html）
+  if (
+    resolvedFile.startsWith(resolvedRoot) &&
+    fs.existsSync(resolvedFile) &&
+    fs.statSync(resolvedFile).isDirectory()
+  ) {
+    const dirIndex = path.join(resolvedFile, 'index.html');
+    if (fs.existsSync(dirIndex)) {
+      if (!reqUrl.pathname.endsWith('/')) {
+        res.writeHead(308, {
+          ...securityHeaders,
+          Location: `${reqUrl.pathname}/${reqUrl.search}`,
+        });
+        res.end();
+        return;
+      }
+      resolvedFile = dirIndex;
+    }
+  }
 
   if (
     !resolvedFile.startsWith(resolvedRoot) ||
@@ -140,7 +161,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(opts.port, opts.host, () => {
-  console.log(`紙墨 PDF 本機伺服器已啟動：http://${opts.host}:${opts.port}`);
+  console.log(`Edit PDF 本機伺服器已啟動：http://${opts.host}:${opts.port}`);
   console.log(`靜態目錄：${rootDir}`);
   console.log('已套用與 _headers 相同的 Content-Security-Policy 安全標頭。按 Ctrl+C 可停止。');
 });

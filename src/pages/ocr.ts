@@ -258,7 +258,7 @@ export function renderOcrPage(): { element: HTMLElement; cleanup: () => void } {
       const createWorker = tesseractMod.createWorker ?? tesseractMod.default?.createWorker;
       const OEM = tesseractMod.OEM ?? tesseractMod.default?.OEM;
 
-      const ocrBase = new URL('./vendor/ocr/', window.location.href).href;
+      const ocrBase = new URL('/vendor/ocr/', window.location.origin).href;
       const coreFile = supportsWasmSimd()
         ? 'tesseract-core-simd-lstm.js'
         : 'tesseract-core-lstm.js';

@@ -47,7 +47,7 @@ let notoCanvasFontLoaded = false;
 async function ensureCanvasNotoFont(): Promise<void> {
   if (notoCanvasFontLoaded || typeof FontFace === 'undefined' || !document.fonts) return;
   try {
-    const fontUrl = new URL('./fonts/NotoSansTC-Regular.otf', window.location.href).href;
+    const fontUrl = new URL('/fonts/NotoSansTC-Regular.otf', window.location.origin).href;
     const face = new FontFace('ZhimoNotoCanvas', `url(${fontUrl})`);
     const loaded = await face.load();
     document.fonts.add(loaded);
