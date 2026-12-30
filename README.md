@@ -1,127 +1,77 @@
-# 紙墨 PDF — 本機離線 PDF 工具箱
+# Edit PDF
 
-一套完全在瀏覽器本機執行的靜態 PDF 工具箱，介面採用繁體中文（台灣用語）。
-不設後端伺服器、不連外部 CDN、無廣告、無流量追蹤，支援 Service Worker 離線快取與獨立離線版 ZIP。
+一款完全在瀏覽器本機執行的免費開源 PDF 網頁工具箱，介面與功能皆為繁體中文（台灣使用習慣）設計。  
+**檔案不上傳、沒有廣告、沒有追蹤、不用安裝軟體**，支援一鍵快取離線使用，斷網時也能放心處理合約、證件與日常文件。
 
-> **目前開發進度**：已完成**階段 0–4B 全套工具**、**階段 5A（指定目標大小壓縮、台灣個資檢查碼偵測密文、全站民國年日期格式）**與**階段 5B 生活辦件（證件影本、送件包整理、省紙排版）**。本專案採用 **GNU AGPL-3.0** 開源授權（詳見 [LICENSE](./LICENSE)）。
-
----
-
-## 核心特色與安全承諾
-
-- **純瀏覽器處理**：檔案、檔名、內容皆不離開您的電腦記憶體；重度 PDF 運算於 Web Worker 背景執行不卡畫面。
-- **按需載入與記憶體管理**：各工具採動態載入不拖慢首頁，思源黑體僅在需要中文頁碼／浮水印時按需下載；切換或清空時自動釋放 Object URL、canvas 與 PDF.js 實例。
-- **零外部網域載入**：`pdfjs-dist` Worker、CMaps、完整標準字型（含 `LiberationSans`）、WASM 解碼器與思源黑體（`NotoSansTC-Regular.otf`）全部自託管於本站。
-- **嚴格內容安全政策（CSP）**：透過 `public/_headers` 套用於所有回應（包含 Web Worker），不放寬任何外部網域，並停用 PDF 內嵌 JavaScript（不發佈 `pdf.sandbox` 與 `quickjs-eval`）。
-- **離線可用**：頁首「準備離線使用」按鈕顯示預估下載大小，快取完成後顯示「可離線使用」；另可打包離線版 ZIP 搭配本機伺服器執行。
-- **開源授權合規**：專案採 AGPL-3.0，所有相依套件皆經自動稽核確認屬常見開源授權（完整清單見 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)）。
+- 線上版：[https://pdf.vellumchor.com/](https://pdf.vellumchor.com/)
+- 作者部落格：[Ykkm's Blog](https://vellumchor.com/)
+- 開源授權：[GNU AGPL-3.0](./LICENSE)
 
 ---
 
-## 系統需求
+## 核心特色
 
-- Node.js 22.13+（建議 22 LTS 或 24+）
-- npm 10+
-- 執行瀏覽器端到端測試需有本機 Chrome 或 Playwright Chromium（`npx playwright install chromium`）
-
----
-
-## 安裝與開發
-
-```bash
-# 1. 安裝固定版本的相依套件（依 package-lock.json）
-npm ci
-
-# 2. 同步本機自託管的 PDF.js 元件（Worker、CMaps、WASM、BSD 標準字型）
-npm run sync:assets
-
-# 3. 啟動本機開發伺服器
-npm run dev
-```
+- **檔案留在自己電腦裡**：所有處理都在你的瀏覽器內完成，檔案、圖片與密碼不會傳送到任何外部伺服器，關閉分頁即自動清除。
+- **可親自斷網驗證**：點一下頁首的「準備離線使用」完成快取後，直接拔掉網路或開啟飛航模式重新整理，所有工具依然能正常運作。
+- **專為日常與台灣情境設計**：支援民國年日期、思源黑體繁中不缺字、身分證／手機號個資自動偵測遮蔽，以及證件影本浮水印防拆與送件包整理。
+- **完全免費、無廣告與追蹤**：不限使用次數，也不需要註冊帳號。
 
 ---
 
-## 建置與本機預覽（含完整 CSP 標頭）
+## 功能一覽（共 24 項工具）
 
-```bash
-# 同步資產、型別檢查並建置至 dist/（會自動產生 dist/offline-manifest.json）
-npm run build
+### 頁面操作
+- **合併 PDF**：把多份 PDF 依序整併成單一檔案，保留原本的頁面大小與方向。
+- **拆分 PDF**：依頁碼範圍或逐頁分割，多份檔案自動打包成 ZIP 下載。
+- **整理頁面**：透過縮圖拖曳調整頁序、刪除多餘頁面，或插入其他 PDF 的頁面。
+- **旋轉頁面**：單頁或整份文件永久轉正儲存，不損畫質。
+- **裁剪頁面**：調整頁面上下左右可視邊距，快速去掉掃描黑邊與多餘白邊。
+- **加上頁碼**：自訂位置、字級與顏色，內建繁體中文與民國年／西元年模板。
+- **加上浮水印**：疊加文字、圖片或今日日期浮水印，可調透明度、角度與平鋪樣式。
 
-# 使用本機伺服器預覽 dist/（讀取並套用 dist/_headers 的完整 CSP）
-npm run preview
-# 開啟 http://127.0.0.1:4173
-```
+### 轉換與填寫
+- **圖片轉 PDF**：支援 JPG、PNG、WebP，自動校正手機直拍方向並調整紙張邊距。
+- **PDF 轉 JPG**：自選解析度（96／150／300 DPI）與畫質，多頁自動打包成 ZIP。
+- **手寫簽名**：手寫簽名板或上傳簽名圖（支援白底去背），可附加民國年簽署日期。
+- **填寫表單**：直接在網頁填寫 PDF 互動表單（支援繁體中文），可選擇固定為不可編輯。
+- **掃描為 PDF**：用手機或電腦相機連續拍照（原圖／黑白文件），也能直接從相簿選圖匯出。
 
----
+### 生活辦件
+- **證件影本**：正反面依標準比例（1:1／1.3×／自訂倍率）排上 A4，加上用途浮水印與日期，預設合併為圖片防拆。
+- **送件包整理**：混放 PDF 與照片自由排序旋轉、統一轉成 A4，並可順手壓縮到指定 MB 大小。
+- **省紙排版**：將多頁 PDF 以 2 合 1 或 4 合 1 等比拼版至 A4／Letter，方便影印省紙。
 
-## 打包離線版 ZIP
+### 檔案處理
+- **加密保護**：在本機為 PDF 設定開啟密碼，並可限制列印、複製或編輯權限。
+- **解除密碼**：輸入已知密碼移除文件加密保護（僅供合法解鎖，不做密碼破解）。
+- **修復 PDF**：嘗試搶修受損或打不開的 PDF 結構，損毀過重時會直接說明。
+- **壓縮檔案**：提供普通、強力與「指定目標大小（如 1 MB／2 MB）」模式，預設保留可選取文字。
 
-```bash
-npm run build:offline
-```
-
-會在 `release/zhimo-pdf-offline.zip` 產生完整離線壓縮檔，內含：
-- `site/`：完整靜態網站與離線資產
-- `start-server.mjs`（Node.js）與 `start-server.py`（Python 3）：皆會讀取 `site/_headers` 並送出與線上版相同的 CSP 標頭，僅監聽 `127.0.0.1`
-- `啟動工具箱.bat`（Windows）與 `start.sh`（macOS / Linux）
-- `離線使用說明.txt`
-
----
-
-## 自動化測試
-
-```bash
-# 執行全部測試（單元測試 + 建置稽核 + Playwright 瀏覽器端到端測試）
-npm run build
-npm test
-
-# 單獨執行單元與稽核測試（字型缺字檢查、合併邏輯、檔案大小 < 25 MiB、CSP、授權）
-npm run test:unit
-
-# 單獨執行 Playwright 端到端測試（含網路與 Worker 請求監看、CSP 違規檢查、斷網測試）
-npm run test:e2e
-
-# 單獨執行授權合規檢查
-npm run verify:licenses
-```
-
-測試用範例 PDF 皆由 `tests/fixtures/generate-fixtures.ts` 自動產生（涵蓋繁體中文、多頁、0°/90°/180°/270° 旋轉頁、AES-256 加密檔、損壞檔、偽裝非 PDF 檔與中文檔名）。
+### 進階功能
+- **編輯 PDF**：在頁面上疊加繁體中文文字、圖片、方框線條與螢光標記。
+- **標記密文**：手動框選或自動偵測身分證字號／手機號碼，透過影像重建真正移除底層文字，並清除中繼資料、書籤與註解。
+- **比較 PDF**：同時提供「文字差異」與「畫面差異（並排／疊圖）」兩種校對模式。
+- **PDF 轉 Markdown**：還原標題、清單與框線表格，支援即時預覽、複製與下載 `.md`。
+- **OCR 文字辨識**：在本機辨識掃描檔中的繁體中文與英文，輸出可搜尋的雙層 PDF 與 `.txt` 純文字。
 
 ---
 
-## 部署至 Cloudflare Pages（透過 GitHub）或 Netlify
+## 技術概要
 
-### Cloudflare Pages（建議）
-
-1. 將本專案推送至您的 GitHub 儲存庫。
-2. 於 Cloudflare Dashboard 建立 Pages 專案並連結該儲存庫。
-3. 設定建置參數：
-   - **Build command**：`npm run build`
-   - **Build output directory**：`dist`
-   - **Node.js 版本**：於環境變數設定 `NODE_VERSION=22`（或以上）
-4. Cloudflare Pages 會自動套用 `dist/_headers` 中的 `Content-Security-Policy` 與安全標頭，且所有單一檔案皆經測試確認小於 Cloudflare Pages 的 25 MiB 上限。
-
-### Netlify
-
-1. 連結 GitHub 儲存庫。
-2. 設定：
-   - **Build command**：`npm run build`
-   - **Publish directory**：`dist`
-3. Netlify 同樣會自動套用 `dist/_headers`。
+- **純靜態前端架構**：以 Vite + TypeScript 開發，無後端伺服器與資料庫，可直接部署於 Cloudflare Pages 或 Netlify。
+- **開源引擎全面自託管**：整合 PDF.js、pdf-lib、QPDF（WebAssembly）、Tesseract OCR 與思源黑體等開源元件，全部託管於本站並採按需載入，搭配嚴格 CSP 安全標頭與 Service Worker 離線快取。
+- **本機開發指令**：
+  ```bash
+  npm ci          # 安裝相依套件
+  npm run dev     # 啟動本機開發伺服器
+  npm run build   # 建置靜態網站（含預渲染與離線清單）
+  npm run preview # 本機預覽正式建置結果（http://127.0.0.1:4173）
+  ```
+- 若需測試或打包離線版 ZIP，可使用 `npm test` 與 `npm run build:offline`。
 
 ---
 
-## 更新套件方式
+## 授權條款
 
-本專案在 `package.json` 固定精確版本（不使用 `^` 或 `~`），並透過 `.github/dependabot.yml` 每週自動檢查 npm 與 GitHub Actions 安全更新。
-
-手動更新流程：
-1. 檢查目標套件的新版本、變更日誌、安全公告（特別是 `pdfjs-dist`）與授權條款。
-2. 更新 `package.json` 的精確版本號並執行 `npm install` 更新 `package-lock.json`。
-3. 依序執行完整驗證：
-   ```bash
-   npm run verify:licenses
-   npm run build
-   npm test
-   ```
-4. 確認全部測試通過且無新增非寬鬆授權元件後，同步更新 `THIRD_PARTY_LICENSES.md` 再提交。
+本專案採 **GNU AGPL-3.0** 開源授權，詳見 [LICENSE](./LICENSE)。  
+所使用的第三方開源套件與授權聲明列於 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
